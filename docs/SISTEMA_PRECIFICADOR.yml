@@ -1,0 +1,201 @@
+# SISTEMA PRECIFICADOR - Escopo do Projeto
+# Versão revisada em 2026-11-28
+
+projeto:
+  nome: Sistema Precificador
+  objetivo: >
+    Calcular o preço de serviços de pintura e textura por metro quadrado,
+    gerar o orçamento em PDF e acompanhar acordos, pagamentos e agenda do prestador.
+  usuario: Prestador de serviço (pintor) - usuário único
+  publico_atendido: [residencial, empresarial]
+  problema_resolvido: >
+    Substitui cálculos manuais e orçamentos em papel, e mostra quanto foi
+    fechado, recebido e falta receber no mês.
+  plataformas:
+    mobile: [Android, iOS]
+    desktop: [Windows, macOS (opcional), Linux (opcional)]
+
+requisitos_funcionais:
+
+  RF01_cadastro_de_clientes:
+    - "Nome ou razão social, tipo (residencial ou empresarial), telefone, endereço e observações"
+    - Histórico de orçamentos e serviços do cliente
+
+  RF02_orcamento_por_metro_quadrado:
+    - Escolher um ou mais serviços do catálogo para o mesmo orçamento
+    - "Informar a metragem de duas formas: m² direto, ou largura x altura por parede, descontando portas e janelas"
+    - Calcular subtotal por item (m² x preço por m²) e total geral
+    - "Valor = metragem x preço por m², sem valor mínimo"
+    - Desconto opcional, aplicado a critério do prestador
+    - Registrar prazo de conclusão, prazo de pagamento e forma de pagamento
+
+  RF03_nota_de_detalhamento_pdf:
+    conteudo:
+      - Logo e dados do prestador
+      - Dados do cliente e local do serviço
+      - Serviços, metragem, preço por m² e valor de cada item, com total
+      - Prazo de conclusão do serviço
+      - "Prazo e modelo de pagamento (Pix, dinheiro ou cartão de crédito parcelado)"
+      - "Assinatura do prestador, que confirma a veracidade do documento (o cliente não assina)"
+      - Data e hora de geração do PDF
+    compartilhamento: [WhatsApp, e-mail, impressão]
+    layout: Neutro (as cores do app não se aplicam ao PDF)
+
+  RF04_acordos_e_status_do_trabalho:
+    ciclo_de_status:
+      - Orçamento enviado
+      - Fechado
+      - Em andamento
+      - Concluído
+      - Recusado (alternativa a Fechado)
+    definicoes:
+      acordos: Todos os orçamentos enviados
+      acordos_fechados: Orçamentos aceitos pelo cliente
+      servicos_concluidos: Trabalhos terminados
+
+  RF05_pagamentos:
+    formas_aceitas: [Pix, dinheiro, cartão de crédito parcelado]
+    itens:
+      - "Registrar parcelas por acordo: valor, vencimento, forma e data de recebimento"
+      - No cartão de crédito, registrar o número de parcelas
+      - "Status de cada parcela: a receber, recebido ou atrasado"
+      - "Registrar custos do serviço (ajudantes, deslocamento, ferramentas; o material é do cliente) para calcular o lucro"
+
+  RF06_painel_de_servicos_do_mes:
+    - "Lista dos serviços do mês: cliente/empresa, preço e status"
+    - "Indicadores: total de acordos, total de acordos fechados e total de serviços concluídos"
+    - Gráfico de acordos por status no mês
+
+  RF07_grafico_financeiro_mensal:
+    - Pagamentos recebidos e pagamentos a receber por mês
+    - "Lucro do mês = recebido - custos registrados"
+    - Filtro por mês e ano
+
+  RF08_agendamento:
+    - Nome do cliente, local, telefone para contato, data e hora
+    - "Tipo do compromisso: visita para orçamento ou execução do serviço"
+    - Visualização em calendário (dia, semana e mês) e lembrete antes do compromisso
+    - Atalho para ligar ou abrir o WhatsApp do contato
+
+catalogo_de_servicos:
+  cobranca: Por metro quadrado (m²)
+  tabela_de_precos: >
+    O app terá uma tabela de preços por m², editada pelo prestador;
+    o cálculo do orçamento usa esses valores.
+  regras:
+    - "Não há valor mínimo: o valor é sempre metragem x preço por m²"
+    - O material é fornecido pelo cliente; o preço por m² cobre só a mão de obra
+    - Desconto é opcional, definido pelo prestador em cada orçamento
+    - O prestador pode cadastrar novos serviços e alterar preços a qualquer momento
+
+  pinturas:
+    tipo_de_tinta: Tinta esmalte
+    atendimento: [domiciliar, empresarial]
+    servicos:
+      - nome: Massa corrida
+        descricao: Aplicação de massa para nivelar a parede
+        preco_m2: null   # definido pelo prestador na tabela de preços
+      - nome: Preparação de parede virgem
+        descricao: Preparo de parede nova antes da pintura
+        preco_m2: null
+      - nome: Pintura simples + selador
+        descricao: Selador e demãos de tinta
+        preco_m2: null
+      - nome: Serviço completo
+        descricao: Massa corrida + selador + pintura
+        preco_m2: null
+
+  texturas:
+    servicos:
+      - nome: Cimento queimado
+        descricao: Acabamento com efeito de cimento queimado
+        preco_m2: null
+      - nome: Textura crepe
+        descricao: Textura com relevo tipo crepe
+        preco_m2: null
+      - nome: Efeito mármore
+        descricao: Acabamento que imita mármore
+        preco_m2: null
+      - nome: Efeito rocha
+        descricao: Acabamento que imita pedra
+        preco_m2: null
+
+modelo_de_dados:
+  Cliente:
+    campos: [nome/empresa, tipo, telefone, endereço, observações]
+    relaciona_com: [Orcamento, Agendamento]
+  Servico:
+    campos: [nome, categoria (pintura/textura), preço por m², ativo]
+    relaciona_com: [ItemOrcamento]
+  Orcamento (Acordo):
+    campos: [cliente, local, data, prazo de conclusão, prazo de pagamento, forma de pagamento, desconto, status, total]
+    relaciona_com: [Cliente, ItemOrcamento, Pagamento, Custo]
+  ItemOrcamento:
+    campos: [serviço, metragem (m²), preço por m² aplicado, subtotal]
+    relaciona_com: [Orcamento, Servico]
+  Pagamento:
+    campos: [valor, vencimento, forma, número de parcelas, data de recebimento, status]
+    relaciona_com: [Orcamento]
+  Custo:
+    campos: [descrição, tipo (mão de obra, deslocamento, ferramentas), valor, data]
+    relaciona_com: [Orcamento]
+  Agendamento:
+    campos: [cliente, nome, local, telefone, data e hora, tipo, observações]
+    relaciona_com: [Cliente, Orcamento (opcional)]
+  Configuracao:
+    campos: [nome do prestador, CPF/CNPJ, telefone, logo, assinatura]
+    usado_em: [PDF]
+
+requisitos_nao_funcionais:
+  multiplataforma: Um único código para mobile e desktop
+  offline: Criar orçamentos e gerar PDF sem internet (útil na obra)
+  sincronizacao: Obrigatória - dados iguais no celular e no computador quando houver internet
+  seguranca: Login do prestador (usuário único) e backup dos dados na nuvem
+  desempenho: PDF gerado em menos de 3 segundos
+  usabilidade: Fluxo de orçamento em poucos toques, com botões grandes para uso no celular
+  identidade_visual:
+    cores: [amarelo, branco, preto]
+    aplicacao: Apenas na interface do app (preferência do contratante)
+    sugestao: Preto para fundo e textos, amarelo para destaques e botões, branco para áreas de conteúdo
+
+tecnologia_recomendada:
+  app_multiplataforma: Flutter (Dart)
+  banco_local_offline: SQLite com o pacote drift
+  geracao_de_pdf: pacotes pdf + printing
+  graficos: fl_chart
+  calendario: table_calendar
+  lembretes: flutter_local_notifications
+  login_nuvem_sincronizacao: Supabase ou Firebase
+  alternativa: >
+    React Native (Expo) no mobile + Electron no desktop, ou um PWA,
+    mais simples porém mais limitado offline e no desktop.
+
+fases_de_entrega:
+  - fase: 1 - MVP
+    entrega: Cadastro de clientes e serviços, orçamento por m², PDF com logo, assinatura e data/hora
+    requisitos: [RF01, RF02, RF03]
+  - fase: 2 - Acordos e pagamentos
+    entrega: Status do trabalho, parcelas e custos
+    requisitos: [RF04, RF05]
+  - fase: 3 - Painel
+    entrega: Gráficos de serviços do mês e financeiro mensal
+    requisitos: [RF06, RF07]
+  - fase: 4 - Agenda
+    entrega: Calendário, compromissos e lembretes
+    requisitos: [RF08]
+  - fase: 5 - Nuvem
+    entrega: Login, backup e sincronização entre celular e desktop
+
+decisoes_confirmadas:
+  tipo_de_tinta: Tinta esmalte
+  cobranca: Por metro quadrado, com tabela de preços editada pelo prestador
+  material: Fornecido pelo cliente
+  valor_minimo: "Não existe; vale o cálculo base (m² x preço)"
+  desconto: Opcional, a critério do prestador
+  formas_de_pagamento: [Pix, dinheiro, cartão de crédito parcelado]
+  assinatura: Só o prestador assina, para confirmar a veracidade do documento
+  usuarios: Usuário único
+  cores_amarelo_branco_preto: Apenas no app
+  sincronizacao: Obrigatória entre mobile e desktop
+
+pontos_pendentes: []
